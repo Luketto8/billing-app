@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billing App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-mark">B</div>
+          <div>
+            <p class="eyebrow">Personal finance</p>
+            <h1>Billing Desk</h1>
+          </div>
+        </div>
+        <div class="quick-metrics" id="top-metrics"></div>
+      </header>
+
+      <nav class="tabs" aria-label="Primary">
+        <button class="tab active" data-target="dashboard">Dashboard</button>
+        <button class="tab" data-target="expenses">Expenses</button>
+        <button class="tab" data-target="bills">Bills</button>
+        <button class="tab" data-target="accounts">Accounts</button>
+        <button class="tab" data-target="categories">Categories</button>
+      </nav>
+
+      <main class="panels">
+        <section id="dashboard" class="panel active" aria-label="Dashboard">
+          <div class="grid two">
+            <div class="card" id="dashboard-summary"></div>
+            <div class="card" id="dashboard-upcoming"></div>
+          </div>
+          <div class="card" id="dashboard-category-breakdown"></div>
+        </section>
+
+        <section id="expenses" class="panel" aria-label="Expenses">
+          <div class="card">
+            <h2>Filters</h2>
+            <form id="expense-filters" class="stacked-form">
+              <div class="row">
+                <label>Start date <input type="date" name="startDate" /></label>
+                <label>End date <input type="date" name="endDate" /></label>
+              </div>
+              <div class="row">
+                <label
+                  >Category
+                  <select name="category"></select>
+                </label>
+                <label
+                  >Account
+                  <select name="account"></select>
+                </label>
+              </div>
+              <button type="submit">Apply filters</button>
+              <button type="button" id="reset-expense-filters" class="ghost">
+                Reset
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Expenses</h2>
+              <button id="new-expense-btn">Add expense</button>
+            </div>
+            <div class="table-wrap">
+              <table id="expenses-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Bill link</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <dialog id="expense-dialog">
+            <form id="expense-form" class="stacked-form" method="dialog">
+              <header class="dialog-header">
+                <h3>Expense</h3>
+                <button type="button" data-close>&times;</button>
+              </header>
+              <input type="hidden" name="id" />
+              <label>Date <input type="date" name="date" required /></label>
+              <label
+                >Amount
+                <input type="number" name="amount" step="0.01" min="0" required
+              /></label>
+              <label
+                >Category
+                <select name="categoryId" required></select>
+              </label>
+              <label
+                >Account
+                <select name="accountId" required></select>
+              </label>
+              <label
+                >Linked bill (optional)
+                <select name="billId">
+                  <option value="">None</option>
+                </select>
+              </label>
+              <label
+                >Description <textarea name="description" rows="2"></textarea>
+              </label>
+              <menu class="dialog-actions">
+                <button type="button" data-close class="ghost">Cancel</button>
+                <button type="submit">Save</button>
+              </menu>
+            </form>
+          </dialog>
+        </section>
+
+        <section id="bills" class="panel" aria-label="Bills">
+          <div class="card">
+            <div class="card-header">
+              <h2>Bills</h2>
+              <button id="new-bill-btn">Add bill</button>
+            </div>
+            <div class="table-wrap">
+              <table id="bills-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Frequency</th>
+                    <th>Next due</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <dialog id="bill-dialog">
+            <form id="bill-form" class="stacked-form" method="dialog">
+              <header class="dialog-header">
+                <h3>Bill</h3>
+                <button type="button" data-close>&times;</button>
+              </header>
+              <input type="hidden" name="id" />
+              <label>Name <input type="text" name="name" required /></label>
+              <label
+                >Amount
+                <input type="number" name="amount" step="0.01" min="0" required
+              /></label>
+              <label>
+                Variable amount?
+                <input type="checkbox" name="isVariable" />
+              </label>
+              <label
+                >Frequency
+                <select name="frequency" required>
+                  <option value="monthly">Monthly</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="yearly">Yearly</option>
+                  <option value="custom">Custom (days)</option>
+                </select>
+              </label>
+              <label class="custom-days hidden"
+                >Custom every (days)
+                <input type="number" name="customDays" min="1" step="1" />
+              </label>
+              <label
+                >Next due date <input type="date" name="nextDueDate" required
+              /></label>
+              <menu class="dialog-actions">
+                <button type="button" data-close class="ghost">Cancel</button>
+                <button type="submit">Save</button>
+              </menu>
+            </form>
+          </dialog>
+        </section>
+
+        <section id="accounts" class="panel" aria-label="Accounts">
+          <div class="card">
+            <div class="card-header">
+              <h2>Accounts</h2>
+              <button id="new-account-btn">Add account</button>
+            </div>
+            <ul class="list" id="accounts-list"></ul>
+          </div>
+
+          <dialog id="account-dialog">
+            <form id="account-form" class="stacked-form" method="dialog">
+              <header class="dialog-header">
+                <h3>Account</h3>
+                <button type="button" data-close>&times;</button>
+              </header>
+              <input type="hidden" name="id" />
+              <label>Name <input type="text" name="name" required /></label>
+              <label
+                >Type
+                <input
+                  type="text"
+                  name="type"
+                  placeholder="Checking, Cash, Card"
+              /></label>
+              <label>
+                Active?
+                <input type="checkbox" name="active" checked />
+              </label>
+              <menu class="dialog-actions">
+                <button type="button" data-close class="ghost">Cancel</button>
+                <button type="submit">Save</button>
+              </menu>
+            </form>
+          </dialog>
+        </section>
+
+        <section id="categories" class="panel" aria-label="Categories">
+          <div class="card">
+            <div class="card-header">
+              <h2>Categories</h2>
+              <button id="new-category-btn">Add category</button>
+            </div>
+            <ul class="list" id="categories-list"></ul>
+          </div>
+
+          <dialog id="category-dialog">
+            <form id="category-form" class="stacked-form" method="dialog">
+              <header class="dialog-header">
+                <h3>Category</h3>
+                <button type="button" data-close>&times;</button>
+              </header>
+              <input type="hidden" name="id" />
+              <label>Name <input type="text" name="name" required /></label>
+              <label
+                >Type
+                <input type="text" name="type" placeholder="Expense, Income"
+              /></label>
+              <menu class="dialog-actions">
+                <button type="button" data-close class="ghost">Cancel</button>
+                <button type="submit">Save</button>
+              </menu>
+            </form>
+          </dialog>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
